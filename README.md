@@ -136,3 +136,4 @@ systemd 用户环境）即可生效。
 - 本主题以 Hyprland 0.57 的 Lua 配置语法编写（`hl.*` 调度器），不适用于旧版 hyprland.conf 语法。
 - **输入卡顿 / 按键被吞**：Hyprland 0.57.2 存在缺陷——当某个“无修饰键绑定”的按键（如媒体键、麦克风静音）被输入设备报告为一直按住时，任意修饰键（Caps Lock / Shift / Ctrl / Super）抬起后的第一个按键会被吞掉。部分 2.4G 无线接收器（如 YJX-CHIP）会把 `XF86MonBrightnessUp/Down`、`XF86AudioMicMute` 卡在按下状态。`hypr/hyprland/keybinds.lua` 已给所有无修饰键的媒体 / 音量绑定加上 `auto_consuming = true` 规避；要彻底清除卡键状态，拔插一次该 USB 接收器或重启即可。
 - **Quickshell 版本提示**：Quickshell 0.3.2 在 Qt 6.12.1 下启动会有一条 “built against Qt 6.12.0” 的打包版本警告，不影响使用；旧版 0.3.1 在 Qt 6.12 下会出现兼容警告，不建议继续使用。
+- **锁屏/息屏解锁后状态栏与壁纸消失**：Hyprland 0.57 在 DPMS 关闭或 HDMI HPD 掉线时会销毁并重建 output，layer-shell 表面随 output 一起销毁；Quickshell 0.3.2 可能卡在 Qt 占位屏幕不再重建窗口，`linux-wallpaperengine` 也不会重新挂载壁纸层。`quickshell/neon/neon-display-watch.sh`（由 `hypr/hyprland/execs.lua` 自启）会检测图层缺失并自动重启 Quickshell / MotionPaper，最多约 15 秒内恢复；锁屏与息屏状态不会误触发。

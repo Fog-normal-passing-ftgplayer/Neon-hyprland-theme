@@ -29,8 +29,13 @@ hl.on("hyprland.start", function()
     -- Forward bluetooth media commands to MPRIS
     hl.exec_cmd("command -v mpris-proxy >/dev/null && mpris-proxy")
 
-    -- Animated wallpaper (NEON): mpvpaper plays the video, swww handles images / gifs
-    hl.exec_cmd("command -v mpvpaper >/dev/null && " .. home .. "/.config/quickshell/neon/neon-wall.sh start")
+    -- Wallpaper: prefer MotionPaper (Steam Wallpaper Engine) when it has a
+    -- wallpaper selected, otherwise fall back to NEON's mpvpaper/swww switcher.
+    hl.exec_cmd("if [ -x " .. home .. "/.local/bin/motionpaper-daemon ] && [ -f " .. home .. "/.config/motionpaper/config.json ] && command -v linux-wallpaperengine >/dev/null; then if ! { [ -f /tmp/motionpaper-daemon.pid ] && kill -0 \"$(cat /tmp/motionpaper-daemon.pid)\" 2>/dev/null; }; then setsid " .. home .. "/.local/bin/motionpaper-daemon >/dev/null 2>&1 & fi; elif command -v mpvpaper >/dev/null; then " .. home .. "/.config/quickshell/neon/neon-wall.sh start; fi")
+
+    -- Watch for layer surfaces lost during output teardown (DPMS wake after an
+    -- HPD drop / monitor hotplug / suspend): restores the NEON bar and wallpaper.
+    hl.exec_cmd("{ [ -f /tmp/neon-display-watch.pid ] && kill -0 \"$(cat /tmp/neon-display-watch.pid 2>/dev/null)\" 2>/dev/null; } || setsid " .. home .. "/.config/quickshell/neon/neon-display-watch.sh >/dev/null 2>&1 &")
 
     -- Start shell (NEON shell is launched by hypr-user.lua)
     -- hl.exec_cmd("caelestia shell -d")

@@ -30,6 +30,7 @@
 | `neon-shot.sh` | 截图：全屏 / 选区 / 当前窗口（保存到 `~/图片/截图` + 复制 + 闪光 + 快门音 + 置顶通知；`NEON_SHOT_SILENT=1` 静音） |
 | `neon-rec.sh` | 录屏开关（gpu-screen-recorder，`--sound` / `--region`） |
 | `neon-lock.sh` | 锁屏包装：优先系统 hyprlock，其次 `~/.local/opt/hyprlock` 用户态副本，再退回 swaylock / waylock（使用 `~/.config/hypr/hyprlock.conf` NEON 主题） |
+| `neon-display-watch.sh` | 显示恢复守护：显示器输出被重建（DPMS 唤醒、HPD 掉线、热插拔、休眠恢复）导致图层（状态栏/壁纸）丢失时，自动重启 Quickshell 与 MotionPaper（pid 文件 `/tmp/neon-display-watch.pid`，日志 `/tmp/neon-display-watch.log`） |
 | `neon-weather.sh` | 天气查询（wttr.in + jq）：缓存 30 分钟（`NEON_WEATHER_TTL` 秒），输出 `code/temp/feels/desc/humidity/city`；`--force` 强制刷新，失败回退旧缓存 |
 | `neon-updates.sh` | 系统更新计数（checkupdates）：缓存 6 小时（`NEON_UPDATES_TTL` 秒），输出 `count=N`；`--refresh` 强制刷新 |
 | `neon-net.sh` | 网络控制（nmcli）：`status` / `list` / `connect SSID [PASS]` / `toggle`（无线开关） |
@@ -125,6 +126,12 @@
   `respectInhibitors: false`；`timeout` 单位为**秒**（Quickshell 内部换算为毫秒传给 Wayland）。
 - 可通过环境变量覆盖（启动 shell 前设置，如写进 `~/.config/caelestia/hypr-user.lua` 或 systemd 用户环境）：
   `NEON_IDLE_LOCK_SEC=300`、`NEON_IDLE_SCREEN_SEC=900`。
+
+> **息屏/锁屏后状态栏与壁纸消失的修复**：Hyprland 0.57 的 DPMS 关闭或 HDMI HPD 掉线会销毁并重建 output，
+> 依附于 output 的 layer-shell 表面（状态栏、壁纸）会随之销毁；Quickshell 0.3.2 可能卡在 Qt 的占位屏幕上不再
+> 重建窗口，`linux-wallpaperengine` 也不会重新挂载壁纸层。`neon-display-watch.sh`（由 `execs.lua` 在 Hyprland
+> 启动时拉起）每 2 秒检查一次图层：显示器亮着且未锁屏时，若 `quickshell` 层缺失 4 秒 → 重启 NEON shell；
+> 若 MotionPaper 壁纸层缺失 10 秒 → 重启 MotionPaper 守护进程。锁屏/息屏期间不会触发。
 
 ## 通知
 
