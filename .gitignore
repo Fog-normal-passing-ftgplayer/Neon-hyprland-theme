@@ -1,0 +1,8 @@
+# local backups / editor noise
+*.bak
+*.bak-*
+*.bak-*/*
+*.new
+__pycache__/
+*.pyc
+.DS_Store

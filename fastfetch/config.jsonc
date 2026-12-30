@@ -1,0 +1,106 @@
+{
+    "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    "logo": {
+        "type": "file",
+        "source": "~/.config/fastfetch/neon-logo.txt",
+        "padding": {
+            "top": 0,
+            "left": 0,
+            "right": 1,
+            "bottom": 0
+        }
+    },
+    "display": {
+        "separator": " ",
+        "constants": [
+            "\u001b[38;2;0;240;255m",
+            "\u001b[38;2;168;85;247m",
+            "\u001b[38;2;255;43;214m",
+            "\u001b[38;2;232;247;255m",
+            "\u001b[38;2;125;138;181m",
+            "\u001b[38;2;86;95;140m",
+            "\u001b[38;2;255;184;0m",
+            "\u001b[38;2;57;255;20m",
+            "\u001b[0m"
+        ]
+    },
+    "modules": [
+        {
+            "type": "title",
+            "key": " ",
+            "format": "{$6}╭─{$9} {$1}◆{$9} {$1}{user-name}{$9}{$5}@{$9}{$3}{host-name}{$9} {$6}──────────────────────── {$5}SYS.INFO{$9} {$6}╮{$9}"
+        },
+        {
+            "type": "custom",
+            "format": "{$6}├─{$9} {$1}01{$9} {$6}//{$9} {$1}SYSTEM{$9} {$6}───────────────────────────────┤{$9}"
+        },
+        {
+            "type": "os",
+            "key": "{$6}│{$9}{$1}◆{$9} {$5}OS      {$9}",
+            "format": "{$4}{pretty-name}{$9} {$5}{arch}{$9}"
+        },
+        {
+            "type": "kernel",
+            "key": "{$6}│{$9}{$1}◆{$9} {$5}KERNEL  {$9}",
+            "format": "{$4}{release}{$9}"
+        },
+        {
+            "type": "uptime",
+            "key": "{$6}│{$9}{$1}◆{$9} {$5}UPTIME  {$9}",
+            "format": "{$4}{formatted}{$9}"
+        },
+        {
+            "type": "packages",
+            "key": "{$6}│{$9}{$1}◆{$9} {$5}PACKAGES{$9}",
+            "format": "{$4}{all}{$9} {$5}·{$9} {$4}{pacman}{$9} {$5}pacman{$9} {$5}·{$9} {$4}{flatpak-system}{$9} {$5}flatpak{$9}"
+        },
+        {
+            "type": "custom",
+            "format": "{$6}├─{$9} {$2}02{$9} {$6}//{$9} {$2}HARDWARE{$9} {$6}─────────────────────────────┤{$9}"
+        },
+        {
+            "type": "cpu",
+            "key": "{$6}│{$9}{$2}◆{$9} {$5}CPU     {$9}",
+            "format": "{$4}{name}{$9}"
+        },
+        {
+            "type": "gpu",
+            "key": "{$6}│{$9}{$2}◆{$9} {$5}GPU     {$9}",
+            "format": "{$4}{vendor} {name}{$9} {$5}[{type}]{$9}"
+        },
+        {
+            "type": "memory",
+            "key": "{$6}│{$9}{$2}◆{$9} {$5}MEMORY  {$9}",
+            "format": "{$4}{used}{$9} {$5}/{$9} {$4}{total}{$9} {$5}·{$9} {$2}{percentage}{$9}"
+        },
+        {
+            "type": "disk",
+            "folders": "/",
+            "key": "{$6}│{$9}{$2}◆{$9} {$5}DISK /  {$9}",
+            "format": "{$4}{size-used}{$9} {$5}/{$9} {$4}{size-total}{$9} {$5}·{$9} {$2}{size-percentage}{$9} {$5}·{$9} {$4}{filesystem}{$9}"
+        },
+        {
+            "type": "custom",
+            "format": "{$6}├─{$9} {$3}03{$9} {$6}//{$9} {$3}SESSION{$9} {$6}──────────────────────────────┤{$9}"
+        },
+        {
+            "type": "wm",
+            "key": "{$6}│{$9}{$3}◆{$9} {$5}WM      {$9}",
+            "format": "{$4}{pretty-name} {version}{$9} {$5}({protocol-name}){$9}"
+        },
+        {
+            "type": "shell",
+            "key": "{$6}│{$9}{$3}◆{$9} {$5}SHELL   {$9}",
+            "format": "{$4}{pretty-name} {version}{$9}"
+        },
+        {
+            "type": "terminal",
+            "key": "{$6}│{$9}{$3}◆{$9} {$5}TERMINAL{$9}",
+            "format": "{$4}{pretty-name} {version}{$9}"
+        },
+        {
+            "type": "custom",
+            "format": "{$6}╰──────────────────────────────────────────────╯{$9}"
+        }
+    ]
+}
