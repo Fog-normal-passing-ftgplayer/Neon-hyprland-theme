@@ -45,7 +45,7 @@
 ## 依赖
 
 - **系统**：Arch Linux（其他发行版需自行安装下列包），Hyprland **0.57+**（Lua 配置），
-  `quickshell` **0.3+**、`hyprlock`、`fuzzel`、`foot`、`fastfetch`、`swww`、`mpvpaper`
+  `quickshell` **0.3.2+**（0.3.2 已验证）、`hyprlock`、`fuzzel`、`foot`、`fastfetch`、`swww`、`mpvpaper`
 - **字体 / 图标**：`ttf-jetbrains-mono-nerd`、`papirus-icon-theme`
 - **工具**：`jq`、`curl`、`wl-clipboard`、`cliphist`、`grim`、`slurp`、`cava`、`gpu-screen-recorder`、
   `hyprpicker`、`ydotool`、`fcitx5`、`power-profiles-daemon`、`networkmanager`（`nmcli`）、
