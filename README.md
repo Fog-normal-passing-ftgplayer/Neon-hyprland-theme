@@ -134,3 +134,5 @@ systemd 用户环境）即可生效。
 - 截图脚本支持 `grim` + `slurp`；录屏依赖 `gpu-screen-recorder` 的 GPU 加速。
 - `power-profiles-daemon` 通过 `busctl --system` 访问，避免依赖 `powerprofilesctl` 的 gi 模块。
 - 本主题以 Hyprland 0.57 的 Lua 配置语法编写（`hl.*` 调度器），不适用于旧版 hyprland.conf 语法。
+- **输入卡顿 / 按键被吞**：Hyprland 0.57.2 存在缺陷——当某个“无修饰键绑定”的按键（如媒体键、麦克风静音）被输入设备报告为一直按住时，任意修饰键（Caps Lock / Shift / Ctrl / Super）抬起后的第一个按键会被吞掉。部分 2.4G 无线接收器（如 YJX-CHIP）会把 `XF86MonBrightnessUp/Down`、`XF86AudioMicMute` 卡在按下状态。`hypr/hyprland/keybinds.lua` 已给所有无修饰键的媒体 / 音量绑定加上 `auto_consuming = true` 规避；要彻底清除卡键状态，拔插一次该 USB 接收器或重启即可。
+- **Quickshell 版本提示**：Quickshell 0.3.2 在 Qt 6.12.1 下启动会有一条 “built against Qt 6.12.0” 的打包版本警告，不影响使用；旧版 0.3.1 在 Qt 6.12 下会出现兼容警告，不建议继续使用。

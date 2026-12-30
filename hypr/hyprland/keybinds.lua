@@ -11,6 +11,12 @@ local mouse            = { mouse = true }
 local release          = { release = true }
 local repeating        = { repeating = true }
 local locked_repeating = { locked = true, repeating = true }
+-- Hyprland 0.57.2 drops the next keypress after a modifier release
+-- (Caps Lock / Shift / Ctrl / Super) while a no-modifier bind is considered
+-- held (e.g. media/brightness keys reported stuck by flaky 2.4G receivers).
+-- auto_consuming on no-modifier binds works around that bug.
+local locked_consuming           = { locked = true, auto_consuming = true }
+local locked_repeating_consuming = { locked = true, repeating = true, auto_consuming = true }
 
 local function normalise_keybind(key)
     return key:gsub("%s+", ""):lower()
@@ -203,16 +209,16 @@ create_bind(vars.kbWallpaperNext, hl.dsp.exec_cmd(neon .. "/neon-wall.sh next"))
 -- the LAN LED), so the former caelestia:brightness* globals are intentionally unbound.
 
 -- Media (handled by the NEON shell over MPRIS)
-create_bind({ vars.kbMediaToggle, "XF86AudioPlay", "XF86AudioPause" }, hl.dsp.global("neon:mediaToggle"), locked)
-create_bind({ vars.kbMediaNext, "XF86AudioNext" }, hl.dsp.global("neon:mediaNext"), locked)
-create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.global("neon:mediaPrev"), locked)
-create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.global("neon:mediaStop"), locked)
+create_bind({ vars.kbMediaToggle, "XF86AudioPlay", "XF86AudioPause" }, hl.dsp.global("neon:mediaToggle"), locked_consuming)
+create_bind({ vars.kbMediaNext, "XF86AudioNext" }, hl.dsp.global("neon:mediaNext"), locked_consuming)
+create_bind({ vars.kbMediaPrev, "XF86AudioPrev" }, hl.dsp.global("neon:mediaPrev"), locked_consuming)
+create_bind({ vars.kbMediaStop, "XF86AudioStop" }, hl.dsp.global("neon:mediaStop"), locked_consuming)
 
 -- Volume (with NEON OSD)
-create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.global("neon:volMute"), locked)
-create_bind("XF86AudioMicMute", hl.dsp.global("neon:micMute"), locked)
-create_bind("XF86AudioRaiseVolume", hl.dsp.global("neon:volUp"), locked_repeating)
-create_bind("XF86AudioLowerVolume", hl.dsp.global("neon:volDown"), locked_repeating)
+create_bind({ vars.kbVolumeMute, "XF86AudioMute" }, hl.dsp.global("neon:volMute"), locked_consuming)
+create_bind("XF86AudioMicMute", hl.dsp.global("neon:micMute"), locked_consuming)
+create_bind("XF86AudioRaiseVolume", hl.dsp.global("neon:volUp"), locked_repeating_consuming)
+create_bind("XF86AudioLowerVolume", hl.dsp.global("neon:volDown"), locked_repeating_consuming)
 
 -- Sleep
 create_bind(vars.kbSleep, hl.dsp.exec_cmd(vars.sleepGestureCmd), locked)
