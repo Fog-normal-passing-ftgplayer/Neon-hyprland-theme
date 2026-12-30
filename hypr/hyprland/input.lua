@@ -1,4 +1,6 @@
 local vars = require("variables")
+local home = os.getenv("HOME")
+local neon = home .. "/.config/quickshell/neon"
 
 -- Normal desktop key repeat (hold arrows/backspace in editors & terminals).
 local REPEAT_DELAY = 250
@@ -28,11 +30,18 @@ hl.config({
     },
 })
 
--- Game focus: disable compositor key auto-repeat.
--- Games like Deadlock treat Wayland/XWayland repeat events as fresh key taps:
--- holding Tab (scoreboard) after repeat_delay flickers the UI on/off rapidly
--- (连发). With repeat_rate = 0 a held key sends exactly one press + one release,
--- so the game behaves as expected. Repeat is restored when leaving the game.
+-- Game focus: disable key auto-repeat.
+-- Games like Deadlock treat repeated key events as fresh key taps: holding
+-- Tab (scoreboard) after repeat_delay flickers the UI on/off rapidly (连发).
+--
+-- Two layers are needed because Proton/Deadlock runs through Xwayland:
+--   1. Hyprland's own repeat_rate = 0 (covers Hyprland-side repeats and any
+--      client that picks up the new wl_keyboard repeat_info).
+--   2. Xwayland's X11 autorepeat must be toggled explicitly via
+--      neon-xrepeat.sh: Xwayland generates X11 KeyPress repeats itself and
+--      does not update its autorepeat state when input:repeat_rate changes
+--      at runtime, so layer 1 alone leaves the game repeating keys.
+-- Repeat is restored when leaving the game.
 local function is_game_window(win)
     if not win then return false end
     local class = tostring(win.class or ""):lower()
@@ -40,6 +49,7 @@ local function is_game_window(win)
         or class == "deadlock"
         or class == "cs2"
         or class == "dota2"
+        or class == "gamescope"
 end
 
 local game_focused = nil
@@ -54,6 +64,7 @@ local function apply_repeat_for(win)
             repeat_rate  = game and 0 or REPEAT_RATE,
         },
     })
+    hl.exec_cmd(neon .. "/neon-xrepeat.sh " .. (game and "off" or "on") .. " 2>/dev/null")
 end
 
 hl.on("window.active", apply_repeat_for)

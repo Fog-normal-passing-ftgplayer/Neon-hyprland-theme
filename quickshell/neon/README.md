@@ -31,6 +31,7 @@
 | `neon-rec.sh` | 录屏开关（gpu-screen-recorder，`--sound` / `--region`） |
 | `neon-lock.sh` | 锁屏包装：优先系统 hyprlock，其次 `~/.local/opt/hyprlock` 用户态副本，再退回 swaylock / waylock（使用 `~/.config/hypr/hyprlock.conf` NEON 主题） |
 | `neon-display-watch.sh` | 显示恢复守护：显示器输出被重建（DPMS 唤醒、HPD 掉线、热插拔、休眠恢复）导致图层（状态栏/壁纸）丢失时，自动重启 Quickshell 与 MotionPaper（pid 文件 `/tmp/neon-display-watch.pid`，日志 `/tmp/neon-display-watch.log`） |
+| `neon-xrepeat.sh` | 开关 Xwayland（X11）键盘自动重复（`on` / `off`）：`input.lua` 在游戏窗口获得/失去焦点时调用，避免 Proton 游戏把按住 Tab 当成连按 |
 | `neon-weather.sh` | 天气查询（wttr.in + jq）：缓存 30 分钟（`NEON_WEATHER_TTL` 秒），输出 `code/temp/feels/desc/humidity/city`；`--force` 强制刷新，失败回退旧缓存 |
 | `neon-updates.sh` | 系统更新计数（checkupdates）：缓存 6 小时（`NEON_UPDATES_TTL` 秒），输出 `count=N`；`--refresh` 强制刷新 |
 | `neon-net.sh` | 网络控制（nmcli）：`status` / `list` / `connect SSID [PASS]` / `toggle`（无线开关） |
@@ -132,6 +133,12 @@
 > 重建窗口，`linux-wallpaperengine` 也不会重新挂载壁纸层。`neon-display-watch.sh`（由 `execs.lua` 在 Hyprland
 > 启动时拉起）每 2 秒检查一次图层：显示器亮着且未锁屏时，若 `quickshell` 层缺失 4 秒 → 重启 NEON shell；
 > 若 MotionPaper 壁纸层缺失 10 秒 → 重启 MotionPaper 守护进程。锁屏/息屏期间不会触发。
+
+> **游戏中按住键触发连发（Deadlock 按 Tab 记分板闪烁）**：Hyprland 运行时的 `input:repeat_rate = 0`
+> 只改变 Hyprland 自己的重复逻辑，**不会**同步更新 Xwayland 已有的 X11 自动重复状态，而 Proton/Deadlock
+> 经由 Xwayland 收到的是 Xwayland 生成的 X11 重复 KeyPress。`input.lua` 在检测到游戏窗口
+> （`steam_app_*` / `deadlock` / `cs2` / `dota2` / `gamescope`）聚焦时同时设置 `repeat_rate = 0`
+> 并调用 `neon-xrepeat.sh off`（`XAutoRepeatOff`），离开游戏时再 `neon-xrepeat.sh on` 恢复。
 
 ## 通知
 
