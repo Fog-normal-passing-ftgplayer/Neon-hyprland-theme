@@ -52,17 +52,41 @@ local function extend_keybind(base, suffix)
     return valid_keybind(base) and base .. " + " .. suffix or nil
 end
 
--- Launcher
--- NOTE: a release bind firing hl.dsp.global() directly is unreliable across
--- hyprctl reload, so dispatch the NEON global shortcut through hyprctl instead.
-local launcher_default = normalise_keybind("SUPER + SUPER_L")
-create_bind(
-    vars.kbLauncher,
-    hl.dsp.exec_cmd("hyprctl dispatch 'hl.dsp.global(\"neon:launcher\")'"),
-    function(key)
-        return normalise_keybind(key) == launcher_default and release or nil
+-- Launcher (tap Super)
+-- Hyprland 0.57.2 has a regression where modifier-only release binds
+-- (`SUPER + SUPER_L`, release = true) never fire (hyprwm/Hyprland#16878, #17199).
+-- Detect a clean Super tap from the raw keyboard event instead: fire the launcher
+-- only when Super is pressed and released without any other key involved.
+local super_held = false
+local super_used = false
+local super_other_keys = {}
+
+hl.on("input.keyboard.key", function(keycode, _, state)
+    -- xkb keycodes: Super_L = 133, Super_R = 134
+    local is_super = keycode == 133 or keycode == 134
+
+    if not is_super then
+        if state == 1 then
+            super_other_keys[keycode] = true
+            if super_held then super_used = true end
+        elseif state == 0 then
+            super_other_keys[keycode] = nil
+        end
+        return
     end
-)
+
+    if state == 1 then
+        if not super_held then
+            super_held = true
+            super_used = next(super_other_keys) ~= nil
+        end
+    elseif state == 0 and super_held then
+        super_held = false
+        if not super_used then
+            hl.exec_cmd(neon .. "/neon-ctl.sh launcher")
+        end
+    end
+end)
 
 -- Misc
 create_bind(vars.kbSession, hl.dsp.global("neon:session"))

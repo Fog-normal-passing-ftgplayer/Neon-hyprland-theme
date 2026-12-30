@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # NEON shell control script
-# Usage: neon-ctl.sh [start|stop|restart|reload|status|media|panel|session]
+# Usage: neon-ctl.sh [start|stop|restart|reload|status|launcher|media|panel|session]
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
 is_running() {
@@ -35,6 +35,7 @@ case "${1:-status}" in
         hyprctl reload
         "$0" restart
         ;;
+    launcher) hyprctl dispatch 'hl.dsp.global("neon:launcher")' ;;
     media)   hyprctl dispatch 'hl.dsp.global("neon:media")' ;;
     panel)   hyprctl dispatch 'hl.dsp.global("neon:panel")' ;;
     session) hyprctl dispatch 'hl.dsp.global("neon:session")' ;;
@@ -49,6 +50,6 @@ case "${1:-status}" in
             /org/freedesktop/DBus org.freedesktop.DBus.ListNames 2>/dev/null | grep -i mpris || echo "  (none)"
         ;;
     *)
-        echo "Usage: $0 [start|stop|restart|reload|status|media|panel|session]"
+        echo "Usage: $0 [start|stop|restart|reload|status|launcher|media|panel|session]"
         ;;
 esac
